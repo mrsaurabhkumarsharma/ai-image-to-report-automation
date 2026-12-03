@@ -1,44 +1,24 @@
 # AI Image-to-Report Automation
 
-A Python tool that reads captured images with **vision AI** and turns them into structured reports, with no manual typing. When a report is ready, it sends an email alert automatically.
+Turns captured images (invoices, forms, site photos) into structured records with vision AI, stores them in SQL and a spreadsheet-ready CSV, and raises alerts.
 
-> The source code is not public. This repository documents how the tool works. A live walkthrough is available on request.
+> **Demo project.** The "images" are sample JSON files that stand in for a vision model's output, with made-up vendors and amounts. No real vision API or email is called. It is a small demo of the pipeline, not production code.
 
-## The problem
-
-Information arrived as photos and scans that someone had to read and type into a sheet by hand. It was slow and error-prone.
-
-## Features
-
-- **Vision AI APIs (OpenAI and Gemini)** read each image and pull out the data fields
-- Results are saved as **Excel or SQL** reports, one row per image
-- **Email alerts** go out automatically when a report is ready
-- Works on a folder of images in one run
-
-## How it works
+## Pipeline
 
 ```
-Folder of images
-      |
-      v
-Vision AI (OpenAI / Gemini)  ->  structured fields (JSON)
-      |
-      v
-Python (Pandas)  ->  Excel report  /  SQL table
-      |
-      v
-Email alert with the report
+image -> vision model -> JSON fields -> SQLite + CSV (opens in Excel) -> alert if total > threshold
 ```
 
-## Tech stack
+## Run
 
-Python, Pandas, OpenAI API, Gemini API, Excel, SQL, SMTP email
+```
+python pipeline.py
+python -m unittest discover -s tests
+```
+Output goes to `out/report.csv` and `out/report.db`.
 
-## My role
-
-I designed and built the tool end to end: image intake, AI extraction, report output and alerts.
-
-## Author
-
-**Saurabh Kumar Sharma**, Automation Specialist  
-[Portfolio](https://mrsaurabhkumarsharma.github.io) · [LinkedIn](https://www.linkedin.com/in/saurabh-sharma-7aa432416) · mrsaurabhkumarsharma@gmail.com
+## Going to production
+- Replace `extract_fields` with a call to a vision model that returns JSON.
+- Replace `send_alert` with an email provider call.
+- Write `.xlsx` with `openpyxl` if you need native Excel.
